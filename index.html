@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HERI Studio 服務指南</title>
+    <style>
+        :root {
+            /* 奶茶色系調色盤 */
+            --primary-color: #A89B8C; /* 深奶茶 */
+            --accent-color: #C5B49E; /* 淺拿鐵 */
+            --bg-color: #F8F6F2; /* 米白背景 */
+            --card-bg: #FFFFFF;
+            --text-main: #5D554D; /* 深咖字體 */
+            --text-light: #8C8276;
+            --highlight: #EFE6DA;
+            --price-trial: #D98E73; /* 體驗價強調色 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px; /* 減少外圍留白，讓手機版更滿版 */
+            align-items: center; /* 垂直置中 */
+        }
+
+        /* 手機版模擬容器 */
+        .app-container {
+            width: 100%;
+            max-width: 414px; /* 這裡改窄了 (原本480px)，看起來更修長 */
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(168, 155, 140, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 95vh; /* 這裡拉長了 (原本90vh) */
+        }
+
+        /* 頂部 Header */
+        header {
+            background-color: var(--bg-color);
+            padding: 25px 20px 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--highlight);
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 26px; /* 稍微縮小標題配合變窄的版面 */
+            letter-spacing: 2px;
+            color: var(--text-main);
+            margin-bottom: 5px;
+            font-weight: 400;
+        }
+
+        h1 span {
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-light);
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        /* 聯絡資訊區塊 */
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .address-line {
+            font-size: 12px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.8;
+            text-decoration: none;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-social {
+            text-decoration: none;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--primary-color);
+            color: var(--text-main);
+            background-color: transparent;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-social:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        
+        .btn-booking {
+            background-color: var(--primary-color);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* 主選單 (一級) */
+        .main-nav {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 10px;
+            background: #fff;
+            scrollbar-width: none; /* Firefox */
+            flex-shrink: 0;
+        }
+        .main-nav::-webkit-scrollbar { display: none; }
+
+        .nav-item {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            margin: 0 5px;
+            font-size: 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(168, 155, 140, 0.3);
+        }
+
+        /* 次選單 (二級) */
+        .sub-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--highlight);
+            padding: 10px;
+            margin: 0 15px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: none; 
+            transition: all 0.3s ease;
+        }
+
+        .sub-item {
+            font-size: 13px;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 5px 10px;
+            position: relative;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .sub-item.active {
+            font-weight: 600;
+            opacity: 1;
+        }
+
+        .sub-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+        }
+
+        /* 內容區塊 */
+        .content-area {
+            padding: 20px 25px 40px;
+            flex-grow: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 通用排版樣式 */
+        h3 {
+            font-size: 18px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 1px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        h3::after {
+            content: '';
+            width: 40px;
+            height: 2px;
+            background: var(--highlight);
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 25px 0 10px;
+            color: var(--text-main);
+            border-left: 3px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 15px;
+            color: var(--text-main);
+            text-align: justify;
+        }
+
+        li::before {
+            content: '•';
+            color: var(--accent-color);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* 價格表樣式 */
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed var(--highlight);
+            padding-bottom: 5px;
+        }
+
+        .price-name { font-size: 14px; color: var(--text-main); }
+        .price-val { font-size: 15px; font-weight: 600; color: var(--primary-color); }
+        .price-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            margin-top: -8px;
+            line-height: 1.4;
+        }
+
+        /* NUNU 專用三欄價格表 */
+        .price-grid-header {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--highlight);
+            padding-bottom: 5px;
+            text-align: right;
+        }
+        .price-grid-header span:first-child { text-align: left; }
+
+        .price-grid-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed var(--highlight);
+            padding-bottom: 5px;
+            text-align: right;
+        }
+        .price-grid-row span:first-child { 
+            text-align: left; 
+            font-size: 14px;
+            color: var(--text-main);
+        }
+        .price-grid-orig {
+            font-size: 13px;
+            color: #999;
+            text-decoration: none; 
+        }
+        .price-grid-trial {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--price-trial);
+        }
+
+        .note-box {
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        .note-box ul {
+            margin: 0;
+            padding: 0;
+        }
+        
+        .note-box li {
+             color: var(--text-main);
+             font-size: 13px;
+        }
+
+        .important { color: #D68C8C; font-weight: 600; }
+        
+        .divider {
+            height: 1px;
+            background-color: var(--highlight);
+            margin: 30px 0;
+            border: none;
+        }
+
+        /* QA 樣式 */
+        .qa-item { margin-bottom: 20px; }
+        .qa-q { font-weight: 600; color: var(--primary-color); margin-bottom: 5px; font-size: 14px; display: flex; align-items: flex-start; }
+        .qa-q::before { content: 'Q.'; margin-right: 5px; font-size: 12px; margin-top: 2px;}
+        .qa-a { font-size: 13px; color: var(--text-main); line-height: 1.6; padding-left: 10px; border-left: 2px solid var(--highlight); margin-left: 5px;}
+        .qa-strong { color: var(--text-main); font-weight: 700; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>HERI <span>Studio</span></h1>
+        <div class="subtitle">忙碌的日子裡 也要撥點時間愛自己</div>
+        
+        <div class="contact-info">
+            <a href="https://maps.app.goo.gl/KMrdQB5gb5Nzbhch9?g_st=com.google.maps.preview.copy" target="_blank" class="address-line">
+                📍 台南市東區富農街二段65巷19弄7號
+            </a>
+            <div class="social-buttons">
+                <a href="https://liff.line.me/2005889887-km0QQExy/stores" target="_blank" class="btn-social btn-booking">
+                    📅 預約請點
+                </a>
+                <a href="https://reurl.cc/vdvqVa" target="_blank" class="btn-social">
+                    💬 官方 LINE
+                </a>
+                <a href="https://www.instagram.com/heri__studio/" target="_blank" class="btn-social">
+                    📸 Instagram
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav" id="mainNav">
+        <div class="nav-item active" onclick="switchMainTab('booking')">預約須知</div>
+        <div class="nav-item" onclick="switchMainTab('nail')">凝膠美甲</div>
+        <div class="nav-item" onclick="switchMainTab('lash')">美睫嫁接</div>
+        <div class="nav-item" onclick="switchMainTab('wax')">RICA熱蠟</div>
+        <div class="nav-item" onclick="switchMainTab('nunu')">NUNU管理</div>
+        <div class="nav-item" onclick="switchMainTab('membership')">儲值/包堂</div>
+    </nav>
+
+    <div class="sub-nav" id="subNav">
+        </div>
+
+    <div class="content-area" id="contentArea">
+        </div>
+</div>
+
+<script>
+    // 資料庫
+    const db = {
+        booking: {
+            title: "預約須知",
+            subs: [],
+            content: {
+                0: `
+                    <h3>營業資訊</h3>
+                    <ul>
+                        <li><span class="important">本店採全預約制</span></li>
+                        <li>營業時間：10:00～20:30 (最晚預約時段 18:30)</li>
+                        <li>美甲預約時段：10:00、14:00、18:00</li>
+                        <li>工作室禁止攜伴、小孩、寵物。</li>
+                        <li>僅可攜帶水或飲料，禁止食物，垃圾請自行帶走。</li>
+                        <li>每月20號開放舊客預約 (來過兩次以上)</li>
+                        <li>每月23號開放新客預約</li>
+                    </ul>
+
+                    <hr class="divider">
+
+                    <h3>付款與訂金</h3>
+                    <div class="section-title">付款方式</div>
+                    <ul>
+                        <li>現金</li>
+                        <li>現場轉帳</li>
+                        <li>Line Pay (限金額$1000以上)</li>
+                        <li>無卡分期 (須提前3~5天申請)</li>
+                    </ul>
+                    <div class="section-title">關於訂金</div>
+                    <ul>
+                        <li>新客首次預約須先預付定金 $300。</li>
+                        <li>每次預約僅限改期一次，第二次改期須先預付定金 $300。</li>
+                        <li>取消預約者，下次預約須先預付定金 $300。</li>
+                        <li>當天遲到超過10分鐘、臨時取消、改期或無故未到，定金恕不退還。</li>
+                        <li>完成匯款後請回傳後五碼 (勿傳截圖)，24小時內未完成視同取消。</li>
+                    </ul>
+
+                    <hr class="divider">
+
+                    <h3>取消與改期</h3>
+                    <ul>
+                        <li>預約僅保留 10 分鐘，超過時間未到將直接取消。</li>
+                        <li>若需取消/改期請於 <span class="important">三天前</span> 告知。</li>
+                        <li>三天內臨時取消視同當日取消 (病喪及特殊情況除外需附證明)。</li>
+                        <li>臨時取消、無故未到、頻繁遲到/改期者將列入黑名單。</li>
+                        <li>如遇「下大雨」考量安全皆保有取消、改期權益。</li>
+                        <li>「颱風假」也會釋當天情況取消、改期。</li>
+                        <li>颱風天、下大雨需取消務必前一天、提早一個半小時取消。</li>
+                    </ul>
+                `
+            }
+        },
+        membership: {
+            title: "儲值/包堂",
+            subs: [],
+            content: {
+                0: `
+                    <h3>儲值方案</h3>
+                    <div class="section-title">美甲專屬儲值</div>
+                    <div class="price-row"><span class="price-name">儲值 $3000</span><span class="price-val">享 95 折</span></div>
+                    <div class="price-row"><span class="price-name">儲值 $5000</span><span class="price-val">享 9 折</span></div>
+                    
+                    <div class="section-title">全店通用儲值</div>
+                    <div class="price-row"><span class="price-name">儲值 $5000</span><span class="price-val">享 9 折</span></div>
+                    <div class="price-row"><span class="price-name">儲值 $10000</span><span class="price-val">享 85 折</span></div>
+                    <div class="price-row"><span class="price-name">儲值 $20000</span><span class="price-val">享 8 折</span></div>
+                    
+                    <div class="note-box">
+                        <ul>
+                            <li>儲值金限本人使用，不得轉讓、轉售或共用。</li>
+                            <li>使用期限：3000/5000 (1年)，10000/20000 (2年)。</li>
+                            <li>無法與其他折扣合併使用。</li>
+                            <li>臨時改期/取消/遲到10分鐘視同當日取消，將扣除$300。</li>
+                        </ul>
+                    </div>
+
+                    <hr class="divider">
+
+                    <h3>RICA 熱蠟包堂</h3>
+                    <div class="section-title">三堂方案 (期限1年)</div>
+                    <div class="price-row"><span class="price-name">腋下</span><span class="price-val">$1500</span></div>
+                    <div class="price-row"><span class="price-name">前手臂</span><span class="price-val">$2200</span></div>
+                    <div class="price-row"><span class="price-name">小腿</span><span class="price-val">$2700</span></div>
+                    <div class="price-row"><span class="price-name">全手臂</span><span class="price-val">$3200</span></div>
+                    <div class="price-row"><span class="price-name">全腿</span><span class="price-val">$3600</span></div>
+                    <div class="price-row"><span class="price-name">VIO私密全除</span><span class="price-val">$4300</span></div>
+                    <div class="price-row"><span class="price-name">易美潔軟糖膜 腋下/VIO</span><span class="price-val">$499 / $999</span></div>
+                    
+                    <div class="section-title">六堂方案 (期限1年)</div>
+                    <div class="price-row"><span class="price-name">腋下</span><span class="price-val">$2700</span></div>
+                    <div class="price-row"><span class="price-name">前手臂</span><span class="price-val">$4100</span></div>
+                    <div class="price-row"><span class="price-name">小腿</span><span class="price-val">$4900</span></div>
+                    <div class="price-row"><span class="price-name">全手臂</span><span class="price-val">$5800</span></div>
+                    <div class="price-row"><span class="price-name">全腿</span><span class="price-val">$6800</span></div>
+                    <div class="price-row"><span class="price-name">VIO私密全除</span><span class="price-val">$8100</span></div>
+                    <div class="price-row"><span class="price-name">易美潔軟糖膜 腋下/VIO</span><span class="price-val">$799 / $1899</span></div>
+
+                    <div class="section-title">十堂方案 (期限2年)</div>
+                    <div class="price-row"><span class="price-name">腋下</span><span class="price-val">$4300</span></div>
+                    <div class="price-row"><span class="price-name">前手臂</span><span class="price-val">$6500</span></div>
+                    <div class="price-row"><span class="price-name">小腿</span><span class="price-val">$7900</span></div>
+                    <div class="price-row"><span class="price-name">全手臂</span><span class="price-val">$9300</span></div>
+                    <div class="price-row"><span class="price-name">全腿</span><span class="price-val">$11000</span></div>
+                    <div class="price-row"><span class="price-name">VIO私密全除</span><span class="price-val">$13000</span></div>
+                    <div class="price-row"><span class="price-name">易美潔軟糖膜 腋下/VIO</span><span class="price-val">$1499 / $2999</span></div>
+
+                    <hr class="divider">
+
+                    <h3>NUNU 睫毛包堂</h3>
+                    <div class="section-title">三堂方案 (期限半年)</div>
+                    <div class="price-row"><span class="price-name">上睫毛</span><span class="price-val">$3600</span></div>
+                    <div class="price-row"><span class="price-name">下睫毛</span><span class="price-val">$1500</span></div>
+                    <div class="price-row"><span class="price-name">上下睫毛</span><span class="price-val">$4200</span></div>
+                    <div class="price-row"><span class="price-name">野生眉</span><span class="price-val">$2400</span></div>
+
+                    <div class="section-title">六堂方案 (期限1年)</div>
+                    <div class="price-row"><span class="price-name">上睫毛</span><span class="price-val">$6600</span></div>
+                    <div class="price-row"><span class="price-name">下睫毛</span><span class="price-val">$2700</span></div>
+                    <div class="price-row"><span class="price-name">上下睫毛</span><span class="price-val">$7500</span></div>
+                    <div class="price-row"><span class="price-name">野生眉</span><span class="price-val">$4200</span></div>
+                    
+                    <div class="note-box">
+                        <ul>
+                            <li>包堂限本人使用，不得轉讓、轉售或共用。</li>
+                            <li>臨時改期/取消/遲到10分鐘將視同使用一堂，恕不退還。</li>
+                        </ul>
+                    </div>
+                `
+            }
+        },
+        nail: {
+            title: "凝膠美甲",
+            subs: ["手部凝膠", "手部保養", "注意事項", "後續保養"],
+            content: {
+                0: `
+                    <h3>手部凝膠</h3>
+                    <div class="price-row"><span class="price-name">透明</span><span class="price-val">$600</span></div>
+                    <div class="price-row"><span class="price-name">單色｜特殊膠</span><span class="price-val">$700</span></div>
+                    <div class="price-row"><span class="price-name">貓眼</span><span class="price-val">$800</span></div>
+                    <div class="price-row"><span class="price-name">漸層 (包含底色)</span><span class="price-val">$900</span></div>
+                    <div class="price-row"><span class="price-name">鏡面 (包含底色)</span><span class="price-val">$1000</span></div>
+                    <div class="note-box">以上款式可跳一色，跳兩色以上每色+$50</div>
+                    
+                    <div class="section-title">造型款式</div>
+                    <div class="price-row"><span class="price-name">當月優惠款</span><span class="price-val">$999</span></div>
+                    <div class="price-row"><span class="price-name">簡約帶圖款</span><span class="price-val">$1000up</span></div>
+                    <div class="note-box">
+                        <ul>
+                            <li>傳圖報價，最多三張</li>
+                            <li>不接暈染、困難手繪</li>
+                        </ul>
+                    </div>
+
+                    <div class="section-title">其他</div>
+                    <div class="price-row"><span class="price-name">手部凝膠加底色</span><span class="price-val">$100</span></div>
+                    <div class="price-row"><span class="price-name">遮本甲游離線</span><span class="price-val">$100</span></div>
+                    <div class="price-row"><span class="price-name">貼紙、小鑽任選五個</span><span class="price-val">$30</span></div>
+                    <div class="note-box">其餘飾品另外報價</div>
+                    
+                    <div class="section-title">延甲｜補甲｜卸甲</div>
+                    <div class="price-row"><span class="price-name">裂甲修補</span><span class="price-val">$50/指</span></div>
+                    <div class="price-row"><span class="price-name">甲片延甲 (最多三指)</span><span class="price-val">$100/指</span></div>
+                    <div class="price-row"><span class="price-name">補甲 (一週內非人為因素免費)</span><span class="price-val">$100/指</span></div>
+                    <div class="price-row"><span class="price-name">本店卸甲續作｜不續作</span><span class="price-val">$200 | $650</span></div>
+                    <div class="price-row"><span class="price-name">他店卸甲續作</span><span class="price-val">$300</span></div>
+                    <div class="price-row"><span class="price-name">他店卸甲凝膠過厚</span><span class="price-val">$100</span></div>
+                    <div class="price-row"><span class="price-name">延甲/大型飾品卸除</span><span class="price-val">$50/指</span></div>
+
+                    <div class="note-box" style="background-color: #F7F3E8;">
+                        <ul>
+                            <li>凝膠美甲皆含基礎保養、建構加厚</li>
+                            <li>本店卸甲不續作皆含基礎保養</li>
+                            <li>本店無同行、問題甲、皮膚傳染病、他店純卸甲、足部服務</li>
+                        </ul>
+                    </div>
+                `,
+                1: `
+                    <h3>手部純保養</h3>
+                    
+                    <div class="price-row"><span class="price-name">基礎保養</span><span class="price-val">$400</span></div>
+                    <div class="price-desc">指甲修型、甘皮修剪、修磨兩側硬皮、甲面拋光、硬甲油、指緣油滋養</div>
+
+                    <div class="price-row"><span class="price-name">深層保養</span><span class="price-val">$700</span></div>
+                    <div class="price-desc">指甲修型、甘皮修剪、修磨兩側硬皮、甲面拋光、角質護理、乳霜按摩、硬甲油、指緣油滋養</div>
+
+                    <div class="price-row"><span class="price-name">加購保養</span><span class="price-val">$200</span></div>
+                    <div class="price-desc">角質護理、乳霜按摩<br>(當日消費手部美甲凝膠可加購)</div>
+
+                    <div class="section-title">熱蠟除毛加購</div>
+                    <div class="price-row"><span class="price-name">手背+手指</span><span class="price-val">$150 (原價$250)</span></div>
+                    <div class="price-row"><span class="price-name">前手臂</span><span class="price-val">$699 (原價$900)</span></div>
+                    <div class="price-row"><span class="price-name">全手臂</span><span class="price-val">$999 (原價$1300)</span></div>
+                    <div class="note-box">
+                        當日消費手部美甲凝膠、保養，皆可已加購價享熱蠟除毛服務。
+                    </div>
+
+                    <div class="note-box" style="background-color: #F7F3E8; margin-top:20px;">
+                        <ul>
+                            <li>IG分享24小時下次出示截圖可折抵$50</li>
+                            <li>舊客當月壽星出示證件+分享可折抵$100 (每人限用一次，擇一服務折抵)</li>
+                            <li>以上活動二擇一且無法與儲值、手部保養並用</li>
+                        </ul>
+                    </div>
+                `,
+                2: `
+                    <h3>施作前注意</h3>
+                    <ul>
+                        <li><span class="important">本店無足部/問題甲/病甲服務</span> (不確定請先拍照評估)。</li>
+                        <li>操作前一天、當天請勿塗抹護手霜、防曬等油性產品。</li>
+                        <li>請不要把指甲修太短，太短會沒辦法修形且維持度不好。</li>
+                        <li>完美主義、趕時間、不耐坐建議繞道。</li>
+                        <li>前置+款式大約 2~3 小時 / 卸甲、延甲各約 30~40 分。</li>
+                        <li>操作上有輕微不適、疼痛，請當下立即提出。</li>
+                        <li>照燈前若對顏色、作品有疑慮請當下提出，恕不接受事後調整。</li>
+                        <li>他店圖沒辦法保證 100% 複製。</li>
+                        <li style="color: #D68C8C;">操作當天請勿睡覺、摸來摸去或撞到，照燈期間若因個人問題導致需要卸除重做，一指會多收$100。</li>
+                    </ul>
+                `,
+                3: `
+                    <h3>凝膠保養</h3>
+                    <ul>
+                        <li>剛做完的美甲 24 小時內避免長時間泡水 (正常洗手沒問題)。</li>
+                        <li>盡量用指腹做事，不要使用指尖做事、摳東西、拆快遞等。</li>
+                        <li>避免長時間接觸油脂、酸性物質，做家務請戴手套。</li>
+                        <li>指甲有生長期，建議 3~4 週進行更換，避免指甲太長受力點前移導致受傷。</li>
+                        <li>起翹後空氣和水份會進入縫隙，不及時卸除可能會引起細菌滋生。</li>
+                        <li>若有起翹或剝落，建議修補或卸除，不要自己用手摳。</li>
+                    </ul>
+                `
+            }
+        },
+        lash: {
+            title: "美睫嫁接",
+            subs: ["美睫嫁接", "注意事項", "後續保養", "QA"],
+            content: {
+                0: `
+                    <h3>美睫嫁接</h3>
+                    <div class="section-title">經典單根</div>
+                    <div class="price-row"><span class="price-name">120根</span><span class="price-val">$1100</span></div>
+                    <div class="price-row"><span class="price-name">150根</span><span class="price-val">$1300</span></div>
+                    
+                    <div class="section-title">YY編織/三葉草/四葉草/五葉草/光芒星</div>
+                    <div class="price-row"><span class="price-name">120根</span><span class="price-val">$1200</span></div>
+                    <div class="price-row"><span class="price-name">150根</span><span class="price-val">$1300</span></div>
+                    <div class="price-row"><span class="price-name">200根</span><span class="price-val">$1500</span></div>
+                    
+                    <div class="section-title">客製化/下睫毛</div>
+                    <div class="price-row"><span class="price-name">客製自然款</span><span class="price-val">$1400</span></div>
+                    <div class="price-row"><span class="price-name">客製濃密款</span><span class="price-val">$1600</span></div>
+                    <div class="price-row"><span class="price-name">下睫毛 自然款</span><span class="price-val">$200</span></div>
+                    <div class="price-row"><span class="price-name">下睫毛 濃密款</span><span class="price-val">$300</span></div>
+                    
+                    <div class="section-title">卸睫/補睫</div>
+                    <div class="price-row"><span class="price-name">本店續接</span><span class="price-val">FREE</span></div>
+                    <div class="price-row"><span class="price-name">本店不續接</span><span class="price-val">$150</span></div>
+                    <div class="price-row"><span class="price-name">他店續接</span><span class="price-val">$200</span></div>
+                    <div class="price-row"><span class="price-name">他店不續接</span><span class="price-val">$300</span></div>
+                    <div class="note-box">
+                        新客體驗享85折優惠 / 舊客享9折優惠<br>
+                        補睫：一週內掉落1/2免費，兩週內回補5折，三週內7折。
+                    </div>
+
+                    <div class="note-box" style="background-color: #F7F3E8; margin-top:20px;">
+                        • 舊客當月壽星出示證件+分享可折抵$100 (每人限用一次，擇一服務折抵)<br>
+                        • 以上活動二擇一且無法與儲值、手部保養並用
+                    </div>
+                `,
+                1: `
+                    <h3>嫁接前注意</h3>
+                    <ul>
+                        <li>當天不要畫眼妝 (包含夾睫毛、塗抹睫毛膏)，請素眼需來。</li>
+                        <li>當天可配戴隱形眼鏡，嫁接不易有燻眼感。</li>
+                        <li>當天會清潔眼睛，也會稍微卸除眼周妝容，可帶補妝用品。</li>
+                        <li><span class="important">施作角蛋白三個月內不可嫁接睫毛。</span></li>
+                        <li>如有動眼部手術、針眼、結膜炎、剛紋眼線者，需等眼睛恢復健康後再預約。</li>
+                        <li>眼睛過敏預約後務必先告知。</li>
+                        <li>諮詢+施作約 1~2 小時，請保留充分時間。</li>
+                    </ul>
+                `,
+                2: `
+                    <h3>嫁接後保養</h3>
+                    <ul>
+                        <li>嫁接後 4-6 小時避免碰水，24 小時內避免游泳&桑拿。</li>
+                        <li>嫁接後請勿使用睫毛膏&睫毛夾。</li>
+                        <li>嫁接後眼周請避免使用油性卸妝品、保養品。</li>
+                        <li>盡量不要側睡、趴睡，避免睫毛擠壓歪斜。</li>
+                        <li>洗漱後用睫毛刷梳理睫毛，並用海綿撲吸乾睫毛上的多餘水份。</li>
+                        <li>自身睫毛每天脫落 2-3 根屬自然現象，請勿拉扯睫毛。</li>
+                        <li>嫁接後 2~~3 週可回來補睫調整。</li>
+                    </ul>
+                `,
+                3: `
+                    <h3>常見問題 QA</h3>
+                    <div class="qa-item">
+                        <div class="qa-q">接完睫毛可以擦睫毛滋養液嗎？</div>
+                        <div class="qa-a">若平常有使用睫毛滋養液，嫁接後請先暫停一個禮拜。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">睫毛掉了是正常的嗎？</div>
+                        <div class="qa-a">正常。自身睫毛每天脫落2-3根屬新陳代謝自然現象，請勿拉扯。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">為什麼嫁接當下會燻眼？</div>
+                        <div class="qa-a">眼壓高、睡眠不足、眼睛疲勞或過敏都可能導致燻眼感，嫁接時配戴隱形眼鏡可緩解。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">為什麼有些人的睫毛掉比較快？</div>
+                        <div class="qa-a">臉部易出油、常處高溫環境(如廚房/蒸氣室)、使用油性卸妝保養品、習慣揉眼/側睡摩擦，或代謝較快者，都可能加速睫毛脫落。</div>
+                    </div>
+                `
+            }
+        },
+        wax: {
+            title: "RICA熱蠟除毛",
+            subs: ["RICA熱蠟除毛", "注意事項", "後續保養", "QA"],
+            content: {
+                0: `
+                    <h3>RICA熱蠟除毛</h3>
+                    <div class="price-row"><span class="price-name">腋下</span><span class="price-val">$600</span></div>
+                    <div class="price-row"><span class="price-name">前手臂</span><span class="price-val">$900</span></div>
+                    <div class="price-row"><span class="price-name">小腿</span><span class="price-val">$1100</span></div>
+                    <div class="price-row"><span class="price-name">全手臂</span><span class="price-val">$1300</span></div>
+                    <div class="price-row"><span class="price-name">全腿</span><span class="price-val">$1500</span></div>
+                    <div class="price-row"><span class="price-name">VIO私密全除</span><span class="price-val">$1800</span></div>
+                    <div class="section-title">其餘加購</div>
+                    <div class="price-row"><span class="price-name">手指/腳趾</span><span class="price-val">$100</span></div>
+                    <div class="price-row"><span class="price-name">易潔美軟糖膜 腋下|VIO</span><span class="price-val">$199 | 399</span></div>
+                    <div class="price-row"><span class="price-name">RICA火山泥角質霜 150ml</span><span class="price-val">$999</span></div>
+                    <div class="note-box">
+                        新客體驗享85折優惠<br>
+                        四週內回除享85折優惠 / 八週內回除享9折優惠
+                    </div>
+
+                    <div class="note-box" style="background-color: #F7F3E8; margin-top:20px;">
+                        • 舊客當月壽星出示證件+分享可折抵$100 (每人限用一次，擇一服務折抵)<br>
+                        • 以上活動二擇一且無法與儲值、手部保養並用
+                    </div>
+                `,
+                1: `
+                    <h3>除毛前注意</h3>
+                    <ul>
+                        <li><span class="important">請勿自行修剪或刮除</span>，毛髮長度需保留1公分以上。</li>
+                        <li>生理期間可以除毛但需要使用衛生棉條。</li>
+                        <li>生理期前後肌膚較敏感，怕痛請避開前後3天。</li>
+                        <li>除毛前後10天請勿使用含美白、果酸類產品。</li>
+                        <li>若要出遊請提前3天以上預約 (5-7天最理想)。</li>
+                        <li>
+                            若平時有刮毛習慣，請確保長度足夠。<br>
+                            <span style="color: #9ca3af; font-size: 13px; display: block; margin-top: 5px;">(若過短無法施作將請您下次再來，建議事先拍照詢問)</span>
+                        </li>
+                    </ul>
+                `,
+                2: `
+                    <h3>除毛後保養</h3>
+                    <ul>
+                        <li>除毛後兩小時避免洗澡&游泳。</li>
+                        <li>除毛後兩天內避免使用溫度過高的水洗澡、過度摩擦、激烈運動、房事。</li>
+                        <li>除毛後一週避免使用體香劑及含有酸類美白的保養品。</li>
+                        <li>除毛後勤保濕，保濕可鎮定肌膚避免長毛的過程不會發癢。</li>
+                        <li>除毛一週後請定期去角質，可避免產生內坎毛或是毛囊發炎。</li>
+                        <li>4~6定期回除能使毛髮生長緩慢，同時讓毛髮胎毛化。</li>
+                    </ul>
+                `,
+                3: `
+                    <h3>常見問題 QA</h3>
+                    <div class="qa-item">
+                        <div class="qa-q">熱蠟除毛會痛嗎？</div>
+                        <div class="qa-a">熱蠟相較雷射除毛痛感較低。第一次因毛量較多會較有感，定期除毛毛髮變細後，痛感會大幅降低。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">除毛能維持多久？多久除一次？</div>
+                        <div class="qa-a">約維持 3~6 週（依個人生長速度）。初期建議每 3-4 週除一次，讓毛囊萎縮、毛髮變細軟。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">熱蠟除毛有什麼好處？</div>
+                        <div class="qa-a">能立即擁有光滑肌膚、減少異味與悶熱感，同時去除老廢角質。長期施作毛髮會越長越細。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">什麼人不適合熱蠟除毛？</div>
+                        <div class="qa-a">皮膚有傷口/曬傷、靜脈曲張嚴重、正服用A酸/治療痘痘藥物、性傳染病、糖尿病患者或免疫力失調者。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">我之前有刮毛習慣，可以熱蠟嗎？</div>
+                        <div class="qa-a">可以，但當天若多數毛髮屬於熱蠟抓不起來，需使用夾子拔除。如果不確定長度，可以先拍照詢問。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">使用的產品安全嗎？</div>
+                        <div class="qa-a">本店熱蠟產品及保養產品皆使用 RICA 義大利品牌。器具皆高壓滅菌消毒，木棒單頭使用不回沾。</div>
+                    </div>
+                `
+            }
+        },
+        nunu: {
+            title: "NUNU睫毛管理",
+            subs: ["價目表", "注意事項", "後續保養", "關於/QA"],
+            content: {
+                0: `
+                    <h3>NUNU 睫毛管理</h3>
+                    <div class="price-grid-header">
+                        <span>項目</span> <span>原價</span> <span>體驗價</span>
+                    </div>
+                    <div class="price-grid-row">
+                        <span>上睫毛</span> <span class="price-grid-orig">$1500</span> <span class="price-grid-trial">$1300</span>
+                    </div>
+                    <div class="price-grid-row">
+                        <span>下睫毛</span> <span class="price-grid-orig">$800</span> <span class="price-grid-trial">$600</span>
+                    </div>
+                    <div class="price-grid-row">
+                        <span>上下睫毛</span> <span class="price-grid-orig">$2300</span> <span class="price-grid-trial">$1700</span>
+                    </div>
+                    <div class="price-grid-row" style="margin-top:20px">
+                        <span>野生眉</span> <span class="price-grid-orig">$1100</span> <span class="price-grid-trial">$900</span>
+                    </div>
+
+                    <div class="section-title">睫毛保養產品</div>
+                    <div class="price-row"><span class="price-name">增黑護理</span><span class="price-val">$400</span></div>
+                    <div class="price-row"><span class="price-name">Cindy Chen 睫毛雨衣</span><span class="price-val">$620</span></div>
+                    <div class="price-row"><span class="price-name">Cindy Chen 順翹黑雨衣</span><span class="price-val">$740</span></div>
+                    <div class="price-row"><span class="price-name">Cindy Chen 睫毛滋養液</span><span class="price-val">$950</span></div>
+
+                    <div class="note-box">
+                        <ul>
+                            <li>下睫毛需現場評估可不可以施作</li>
+                            <li>以上皆贈居家洗臉海綿、睫毛整理梳</li>
+                        </ul>
+                    </div>
+
+                    <div class="note-box" style="background-color: #F7F3E8; margin-top:20px;">
+                        • 舊客當月壽星出示證件+分享可折抵$100 (每人限用一次，擇一服務折抵)<br>
+                        • 以上活動二擇一且無法與儲值、手部保養並用
+                    </div>
+                `,
+                1: `
+                    <h3>操作前注意</h3>
+                    <ul>
+                        <li>操作時間約 1.5 ~ 2 小時。</li>
+                        <li>當天不要畫眼妝、夾睫毛、塗抹眼霜。</li>
+                        <li>當天會清潔眼睛，也會稍微卸除眼周妝容可帶補妝用品。</li>
+                        <li>易流淚或超級敏感者不建議操作。</li>
+                        <li>如有動眼部手術、針眼、結膜炎、剛紋眼線者，需等眼睛恢復健康後再預約。</li>
+                    </ul>
+                `,
+                2: `
+                    <h3>操作後保養</h3>
+                    <ul>
+                        <li>操作完畢後為了讓睫毛定型，需等 4~5 小時再碰水。</li>
+                        <li>生活中避免揉眼睛。</li>
+                        <li>三天內請不要做桑拿。</li>
+                        <li>後續洗臉、上妝、卸妝完全都正常。</li>
+                        <li>第二天開始可塗睫毛膏，請勿使用睫毛夾。</li>
+                        <li>做完睫毛管理可搭配『睫毛滋養液』、『睫毛雨衣』做保養整理。</li>
+                    </ul>
+                `,
+                3: `
+                    <h3>關於 NUNU & QA</h3>
+                    <div class="note-box feature-list" style="margin-bottom:25px; background-color: #F7F3E8;">
+                        <p>✨ 採用韓國頂級品牌 NUNU 睫毛管理</p>
+                        <p>✨ 改善睫毛下垂、倒插、矯正毛流</p>
+                        <p>✨ 無異物感、不燻眼、全自然原生睫毛施作</p>
+                        <p>✨ 0藥0燙劑，不含 thioglycolic acid (巯基乙酸)</p>
+                        <p>✨ 可正常上妝、卸妝、洗臉，維持6-8週 (依個人睫毛生長週期為主)</p>
+                    </div>
+
+                    <div class="qa-item">
+                        <div class="qa-q">睫毛較短或較稀疏可以做睫毛嗎？</div>
+                        <div class="qa-a">基本上是可以，但效果不明顯。使用自身睫毛做拉提，因每個人自身眼型、睫毛長短、粗細、濃密度不同，呈現出的效果也不一樣喔。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">做完會不會很容易掉睫毛或是由空洞？</div>
+                        <div class="qa-a"><span class="qa-strong">不會</span>。掉睫毛與毛髮生長週期有關，平時也不應大力揉眼睛導致睫毛脫落。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">近期有做眼部相關手術可以操作嗎？</div>
+                        <div class="qa-a"><span class="qa-strong">不行！</span> 儘量「半年」後。</div>
+                    </div>
+                     <div class="qa-item">
+                        <div class="qa-q">孕婦可以操作嗎？</div>
+                        <div class="qa-a"><span class="qa-strong">可以</span>。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">操作完可以使用睫毛夾嗎？</div>
+                        <div class="qa-a"><span class="qa-strong">不行</span>。使用睫毛夾容易使睫毛定型。</div>
+                    </div>
+                `
+            }
+        }
+    };
+
+    let currentMainTab = 'booking';
+    let currentSubTabIndex = 0;
+
+    function renderSubNav(mainTabKey) {
+        const subNav = document.getElementById('subNav');
+        const subs = db[mainTabKey].subs;
+        
+        if (subs.length === 0) {
+            subNav.style.display = 'none';
+        } else {
+            subNav.style.display = 'flex';
+            let html = '';
+            subs.forEach((sub, index) => {
+                const activeClass = index === currentSubTabIndex ? 'active' : '';
+                html += `<div class="sub-item ${activeClass}" onclick="switchSubTab(${index})">${sub}</div>`;
+            });
+            subNav.innerHTML = html;
+        }
+    }
+
+    function renderContent(mainTabKey, subIndex) {
+        const contentArea = document.getElementById('contentArea');
+        const content = db[mainTabKey].content[subIndex] || '<div class="note-box">資料更新中</div>';
+        
+        // 加上淡入動畫
+        contentArea.style.opacity = 0;
+        setTimeout(() => {
+            contentArea.innerHTML = content;
+            contentArea.style.opacity = 1;
+            contentArea.style.transition = 'opacity 0.3s ease';
+        }, 50);
+    }
+
+    function switchMainTab(key) {
+        currentMainTab = key;
+        currentSubTabIndex = 0; // 重置子分頁
+
+        // 更新 Main Nav 樣式
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        
+        const items = document.querySelectorAll('.nav-item');
+        if(key === 'booking') items[0].classList.add('active');
+        if(key === 'nail') items[1].classList.add('active');
+        if(key === 'lash') items[2].classList.add('active');
+        if(key === 'wax') items[3].classList.add('active');
+        if(key === 'nunu') items[4].classList.add('active');
+        if(key === 'membership') items[5].classList.add('active');
+
+        renderSubNav(key);
+        renderContent(key, 0);
+    }
+
+    function switchSubTab(index) {
+        currentSubTabIndex = index;
+        
+        // 更新 Sub Nav 樣式
+        const subItems = document.querySelectorAll('.sub-item');
+        subItems.forEach(el => el.classList.remove('active'));
+        subItems[index].classList.add('active');
+
+        renderContent(currentMainTab, index);
+    }
+
+    // 初始化
+    window.onload = () => {
+        // 預設開啟預約須知
+        switchMainTab('booking'); 
+    };
+
+</script>
+
+</body>
+</html>
